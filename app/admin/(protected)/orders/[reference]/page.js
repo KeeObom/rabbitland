@@ -68,7 +68,7 @@ export default async function AdminOrderDetail({ params, searchParams }) {
       <div className="border border-forest/15 rounded-xl p-5 bg-white/70 mb-8">
         <ul className="space-y-2 text-sm">
           {o.items.map((i) => (
-            <li key={i.slug} className="flex justify-between gap-3">
+            <li key={i.key || i.slug} className="flex justify-between gap-3">
               <span>{i.quantity} × {i.name} <span className="text-charcoal/50">({formatNaira(i.price)} {i.unit})</span></span>
               <span className="font-mono">{formatNaira(i.price * i.quantity)}</span>
             </li>

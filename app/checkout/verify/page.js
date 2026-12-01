@@ -89,7 +89,7 @@ export default async function VerifyPage({ searchParams }) {
         </div>
         <ul className="space-y-2 border-t border-forest/10 pt-4">
           {r.items.map((i) => (
-            <li key={i.slug} className="flex justify-between text-sm">
+            <li key={i.key || i.slug} className="flex justify-between text-sm">
               <span>{i.quantity} × {i.name}</span>
               <span className="font-mono">{formatNaira(i.price * i.quantity)}</span>
             </li>

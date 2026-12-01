@@ -14,6 +14,8 @@ export default function ProductCard({ product }) {
   const soldOut = isSoldOut(product);
   const max = product.stock ?? 1000;
 
+  const isRabbit = product.category === "rabbits";
+
   function handleAdd() {
     addItem(product, qty);
     setAdded(true);
@@ -24,7 +26,7 @@ export default function ProductCard({ product }) {
     <div className="group border border-forest/15 rounded-lg overflow-hidden bg-white/60 flex flex-col">
       <Link href={`/product/${product.slug}`} className="relative block">
         <ProductImage src={product.image} alt={product.name} className="h-44 w-full" />
-        {product.rabbit && (
+        {product.rabbit?.purpose && (
           <span className="absolute top-3 left-3 stamp-badge bg-cream/90 border-forest/30 text-forest-dark">
             {product.rabbit.purpose}
           </span>
@@ -36,14 +38,26 @@ export default function ProductCard({ product }) {
             {product.name}
           </h3>
         </Link>
-        {product.rabbit ? (
-          <p className="text-xs font-mono text-charcoal/60">
-            {[product.rabbit.breed, product.rabbit.sex, product.rabbit.age].filter(Boolean).join(" · ")}
-          </p>
+        {isRabbit ? (
+          <p className="text-xs font-mono text-charcoal/60">Weaner · Grower · Mature · Older · Buck or doe</p>
         ) : (
           <p className="text-sm text-charcoal/70 line-clamp-2">{product.description}</p>
         )}
-        <StockBadge product={product} />
+        {!isRabbit && <StockBadge product={product} />}
+        {isRabbit ? (
+          <div className="mt-auto pt-2 flex items-end justify-between">
+            <div>
+              <div className="text-xs text-charcoal/60">From</div>
+              <div className="font-mono text-base text-forest-dark">{formatNaira(product.price)}</div>
+            </div>
+            <Link
+              href={`/product/${product.slug}`}
+              className="bg-forest hover:bg-forest-light text-cream text-xs font-mono uppercase tracking-wide rounded px-3 py-2 transition-colors"
+            >
+              Choose age & sex
+            </Link>
+          </div>
+        ) : (
         <div className="mt-auto pt-2 flex items-end justify-between">
           <div>
             <div className="font-mono text-base text-forest-dark">{formatNaira(product.price)}</div>
@@ -69,6 +83,7 @@ export default function ProductCard({ product }) {
             </div>
           )}
         </div>
+        )}
         {product.bulkNote && <p className="text-xs text-gold-dark mt-1">{product.bulkNote}</p>}
       </div>
     </div>

@@ -37,7 +37,7 @@ export default function CartPage() {
         <div className="lg:col-span-2 flex flex-col gap-4">
           {items.map((item) => (
             <div
-              key={item.slug}
+              key={item.key || item.slug}
               className="flex gap-4 border border-forest/15 rounded-lg p-4 bg-white/60"
             >
               <ProductImage src={item.image} alt={item.name} className="w-24 h-24 rounded-md shrink-0" />
@@ -58,12 +58,12 @@ export default function CartPage() {
                     min={1}
                     value={item.quantity}
                     onChange={(e) =>
-                      updateQuantity(item.slug, Math.max(1, Number(e.target.value) || 1))
+                      updateQuantity(item.key || item.slug, Math.max(1, Number(e.target.value) || 1))
                     }
                     className="w-16 border border-forest/20 rounded px-2 py-1 text-sm font-mono"
                   />
                   <button
-                    onClick={() => removeItem(item.slug)}
+                    onClick={() => removeItem(item.key || item.slug)}
                     className="text-xs font-mono text-charcoal/50 hover:text-red-700 underline underline-offset-4"
                   >
                     Remove

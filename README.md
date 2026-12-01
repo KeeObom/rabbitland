@@ -99,6 +99,25 @@ switches on when its keys are in `.env.local`.
 
 Restart `npm run dev` after editing `.env.local`.
 
+## Selling rabbits: breeds, age groups and sex
+
+Each **breed** is one product. On its page the customer chooses:
+- **Age group**, which sets the price: Weaner, Grower, Mature or Older
+- **Buck or doe**, at the same price
+
+Setup: run `supabase/migrations/002_rabbit_breeds_and_ages.sql` once in the SQL
+Editor. It creates the age groups and prices, adds the 13 breeds, hides the old
+placeholder rabbits, and updates payment handling so stock goes down per
+breed, age and sex.
+
+In the admin area:
+- **Rabbit prices:** change the price or age wording of each age group, for all breeds at once
+- **Products → (a breed) → Stock:** how many bucks and does you have at each age.
+  `0` = none, empty = available but not counted
+
+Photos: upload `<breed-slug>.jpg` to the `product-images` bucket (e.g. `new-zealand.jpg`,
+`japanese-harlequin.jpg`), or upload from the admin product page.
+
 ## Confirmation emails to customers
 
 Once `EMAIL_FROM` is set (with your domain verified in Resend), customers get

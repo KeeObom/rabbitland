@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 export default async function HomePage() {
   const [products, sessions] = await Promise.all([getProducts(), getTrainingSessions()]);
-  const rabbits = products.filter((p) => p.category === "rabbits").slice(0, 4);
+  const rabbits = products.filter((p) => p.category === "rabbits").slice(0, 8);
   const featured = products.filter((p) => p.category !== "rabbits").slice(0, 4);
   const nextSession = sessions.find((s) => !s.startsAt || new Date(s.startsAt) > new Date());
 
@@ -141,8 +141,8 @@ export default async function HomePage() {
                 <ProductImage src={p.image} alt={p.name} className="h-36 w-full" tone="gold" />
                 <div className="p-3">
                   <h4 className="font-display text-sm text-forest-dark leading-snug">{p.name}</h4>
-                  <p className="text-xs text-charcoal/60 mt-0.5">{p.rabbit?.age}</p>
-                  <div className="font-mono text-sm text-gold-dark mt-1">{formatNaira(p.price)}</div>
+                  <p className="text-xs text-charcoal/60 mt-0.5">Weaners to mature · buck or doe</p>
+                  <div className="font-mono text-sm text-gold-dark mt-1">From {formatNaira(p.price)}</div>
                 </div>
               </Link>
             ))}

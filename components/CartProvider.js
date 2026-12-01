@@ -5,6 +5,9 @@ import { createContext, useContext, useEffect, useState } from "react";
 const CartContext = createContext(null);
 const STORAGE_KEY = "rabbitland_cart_v1";
 
+// Each cart line has a key: the product slug, or "slug:stage:sex" for rabbits.
+const keyOf = (i) => i.key || i.slug;
+
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
   const [loaded, setLoaded] = useState(false);
@@ -31,14 +34,19 @@ export function CartProvider({ children }) {
     }
   }, [items, loaded]);
 
+  /**
+   * Add to cart. For rabbits pass a ready-made line:
+   * { key, slug, name, price, unit, category, image, stock, stage, sex }
+   */
   function addItem(product, quantity = 1) {
+    const key = keyOf(product);
     // Respect tracked stock (null/undefined = not tracked)
     const cap = product.stock ?? Infinity;
     setItems((prev) => {
-      const existing = prev.find((i) => i.slug === product.slug);
+      const existing = prev.find((i) => keyOf(i) === key);
       if (existing) {
         return prev.map((i) =>
-          i.slug === product.slug
+          keyOf(i) === key
             ? { ...i, stock: product.stock ?? null, quantity: Math.min(cap, i.quantity + quantity) }
             : i
         );
@@ -46,6 +54,7 @@ export function CartProvider({ children }) {
       return [
         ...prev,
         {
+          key,
           slug: product.slug,
           name: product.name,
           price: product.price,
@@ -53,24 +62,26 @@ export function CartProvider({ children }) {
           category: product.category,
           image: product.image,
           stock: product.stock ?? null,
+          stage: product.stage || null,
+          sex: product.sex || null,
           quantity: Math.min(cap, quantity),
         },
       ];
     });
   }
 
-  function updateQuantity(slug, quantity) {
+  function updateQuantity(key, quantity) {
     setItems((prev) =>
       quantity <= 0
-        ? prev.filter((i) => i.slug !== slug)
+        ? prev.filter((i) => keyOf(i) !== key)
         : prev.map((i) =>
-            i.slug === slug ? { ...i, quantity: Math.min(i.stock ?? Infinity, quantity) } : i
+            keyOf(i) === key ? { ...i, quantity: Math.min(i.stock ?? Infinity, quantity) } : i
           )
     );
   }
 
-  function removeItem(slug) {
-    setItems((prev) => prev.filter((i) => i.slug !== slug));
+  function removeItem(key) {
+    setItems((prev) => prev.filter((i) => keyOf(i) !== key));
   }
 
   function clearCart() {
