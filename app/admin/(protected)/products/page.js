@@ -32,11 +32,11 @@ export default async function AdminProducts() {
                       <span className="flex-1 min-w-0">
                         <span className="block text-sm text-forest-dark font-medium truncate">{p.name}</span>
                         <span className="block text-xs text-charcoal/55">
-                          {formatNaira(p.price)} {p.unit}{!p.active && " · Hidden from site"}
+                          {p.category === "rabbits" ? "Priced by age group" : `${formatNaira(p.price)} ${p.unit}`}{!p.active && " · Hidden from site"}
                         </span>
                       </span>
                       <span className={`font-mono text-xs shrink-0 ${p.stock === 0 ? "text-red-700" : p.stock !== null && p.stock <= 5 ? "text-gold-dark" : "text-charcoal/60"}`}>
-                        {p.stock === null ? "Not tracked" : p.stock === 0 ? "Sold out" : `${p.stock} in stock`}
+                        {p.category === "rabbits" ? "Stock by age & sex →" : p.stock === null ? "Not tracked" : p.stock === 0 ? "Sold out" : `${p.stock} in stock`}
                       </span>
                     </Link>
                   </li>

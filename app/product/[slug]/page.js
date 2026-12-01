@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductImage from "@/components/ProductImage";
 import ProductPurchasePanel from "@/components/ProductPurchasePanel";
-import { categories, getProductBySlug } from "@/lib/catalog";
+import RabbitPurchasePanel from "@/components/RabbitPurchasePanel";
+import { categories, getProductBySlug, getRabbitStages, getRabbitStock } from "@/lib/catalog";
 
 export const revalidate = 60;
 
@@ -16,7 +17,13 @@ export default async function ProductPage({ params }) {
   if (!product) return notFound();
 
   const cat = categories.find((c) => c.slug === product.category);
-  const rabbitFacts = product.rabbit
+  const isRabbit = product.category === "rabbits";
+  const [stages, stock] = isRabbit
+    ? await Promise.all([getRabbitStages(), getRabbitStock(product.slug)])
+    : [null, null];
+  // Older single-variant rabbit listings carried fixed age/sex facts; breed
+  // listings choose age and sex in the purchase panel instead.
+  const rabbitFacts = product.rabbit && (product.rabbit.age || product.rabbit.sex)
     ? [
         ["Breed", product.rabbit.breed],
         ["Sex", product.rabbit.sex],
@@ -62,7 +69,11 @@ export default async function ProductPage({ params }) {
             </ul>
           )}
 
-          <ProductPurchasePanel product={product} />
+          {isRabbit ? (
+            <RabbitPurchasePanel product={product} stages={stages} stock={stock} />
+          ) : (
+            <ProductPurchasePanel product={product} />
+          )}
         </div>
       </div>
     </div>

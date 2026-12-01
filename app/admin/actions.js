@@ -7,6 +7,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { checkPassword, startSession, endSession, requireAdmin, adminConfigured } from "@/lib/admin-auth";
 import { sb, uploadToStorage } from "@/lib/supabase";
 import { ORDER_STATUSES } from "@/lib/admin-data";
+import { getRabbitStages } from "@/lib/catalog";
 import { categories } from "@/lib/data/products";
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -77,8 +78,13 @@ export async function saveProduct(formData) {
   const formPath = isNew ? "/admin/products/new" : `/admin/products/${slug}`;
 
   const category = text(formData, "category");
-  const price = intOrNull(formData, "price");
-  const stock = intOrNull(formData, "stock");
+  const isRabbit = category === "rabbits";
+  // Rabbit breeds are priced by age group (Admin → Rabbit prices); the
+  // product price is just the "From ₦…" shown on cards.
+  const price = isRabbit
+    ? Math.min(...(await getRabbitStages({ fresh: true })).map((s) => s.price))
+    : intOrNull(formData, "price");
+  const stock = isRabbit ? null : intOrNull(formData, "stock");
   const sortOrder = intOrNull(formData, "sort_order");
 
   if (!SLUG_RE.test(slug)) back(formPath, "The web address (slug) can only use lowercase letters, numbers and dashes, e.g. nzw-weaner-8wk");
@@ -87,17 +93,16 @@ export async function saveProduct(formData) {
   if (price === null || Number.isNaN(price) || price < 0) back(formPath, "Please enter a valid price in Naira.");
   if (Number.isNaN(stock) || (stock !== null && stock < 0)) back(formPath, "Stock must be a number (or empty for 'not tracked').");
 
-  const isRabbit = category === "rabbits";
   const row = {
     name: text(formData, "name"),
     category,
     price,
-    unit: text(formData, "unit") || "per unit",
+    unit: isRabbit ? "per rabbit" : text(formData, "unit") || "per unit",
     bulk_note: text(formData, "bulk_note") || null,
     description: text(formData, "description") || null,
     specs: lines(formData, "specs"),
     stock,
-    breed: isRabbit ? text(formData, "breed") || null : null,
+    breed: isRabbit ? text(formData, "breed") || text(formData, "name") : null,
     sex: isRabbit ? text(formData, "sex") || null : null,
     age_label: isRabbit ? text(formData, "age_label") || null : null,
     weight_label: isRabbit ? text(formData, "weight_label") || null : null,
@@ -210,4 +215,74 @@ export async function setMessageHandled(formData) {
     body: { handled },
   });
   revalidatePath("/admin", "layout");
+}
+
+// ── Rabbits: age-group prices and stock per breed / age / sex ─
+
+export async function saveRabbitStages(formData) {
+  requireAdmin();
+  const stages = await getRabbitStages({ fresh: true });
+  const updates = [];
+  for (const st of stages) {
+    const price = intOrNull(formData, `price_${st.id}`);
+    const label = text(formData, `label_${st.id}`);
+    const ageLabel = text(formData, `age_${st.id}`);
+    if (price === null || Number.isNaN(price) || price < 0) {
+      back("/admin/rabbit-prices", `Please enter a valid price for ${st.label}.`);
+    }
+    if (!label || !ageLabel) back("/admin/rabbit-prices", "Every age group needs a name and an age.");
+    updates.push({ id: st.id, label, age_label: ageLabel, price });
+  }
+
+  try {
+    for (const u of updates) {
+      await sb(`rabbit_stages?id=eq.${u.id}`, {
+        method: "PATCH",
+        prefer: "return=minimal",
+        body: { label: u.label, age_label: u.age_label, price: u.price },
+      });
+    }
+    // Keep the "From ₦…" price on every breed in step with the cheapest age group
+    const from = Math.min(...updates.map((u) => u.price));
+    await sb("products?category=eq.rabbits", { method: "PATCH", prefer: "return=minimal", body: { price: from } });
+  } catch (err) {
+    console.error(err);
+    back("/admin/rabbit-prices", "Couldn't save prices. Did you run supabase/migrations/002_rabbit_breeds_and_ages.sql?");
+  }
+
+  refreshSite();
+  redirect("/admin/rabbit-prices?saved=1");
+}
+
+export async function saveRabbitStock(formData) {
+  requireAdmin();
+  const slug = text(formData, "slug");
+  const path = `/admin/products/${slug}`;
+  if (!SLUG_RE.test(slug)) back(path, "Invalid product.");
+
+  const stages = await getRabbitStages({ fresh: true });
+  const rows = [];
+  for (const st of stages) {
+    for (const sex of ["buck", "doe"]) {
+      const n = intOrNull(formData, `stock_${st.id}_${sex}`);
+      if (Number.isNaN(n) || (n !== null && n < 0)) {
+        back(path, `Stock for ${st.label} ${sex}s must be a number, or empty for "available, not counted".`);
+      }
+      rows.push({ product_slug: slug, stage: st.id, sex, stock: n });
+    }
+  }
+
+  try {
+    await sb("rabbit_stock?on_conflict=product_slug,stage,sex", {
+      method: "POST",
+      prefer: "resolution=merge-duplicates,return=minimal",
+      body: rows,
+    });
+  } catch (err) {
+    console.error(err);
+    back(path, "Couldn't save stock. Did you run supabase/migrations/002_rabbit_breeds_and_ages.sql?");
+  }
+
+  refreshSite();
+  redirect(`${path}?saved=1#stock`);
 }

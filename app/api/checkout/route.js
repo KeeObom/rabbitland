@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { hasSupabase, sb } from "@/lib/supabase";
 import { hasPaystack, initializePayment, makeReference } from "@/lib/paystack";
-import { getProductsForCheckout } from "@/lib/catalog";
+import { getProductsForCheckout, getRabbitStages, getRabbitStockForCheckout } from "@/lib/catalog";
+import { variantName, variantKey } from "@/lib/data/rabbit-stages";
 import { deliveryOptions } from "@/lib/config";
 import { ORDER_PREFIX } from "@/lib/fulfil";
 
@@ -46,28 +47,59 @@ export async function POST(request) {
 
   // ── Validate items against the live catalogue (never trust client prices) ──
   if (!Array.isArray(items) || items.length === 0) return bad("Your cart is empty.");
+
+  // Group identical lines. Rabbits are keyed by breed + age group + sex.
   const wanted = new Map();
   for (const i of items) {
     const qty = Math.floor(Number(i.quantity));
-    if (!/^[a-z0-9-]{1,80}$/.test(String(i.slug)) || !Number.isFinite(qty) || qty < 1 || qty > 1000) {
+    const slug = String(i.slug || "");
+    if (!/^[a-z0-9-]{1,80}$/.test(slug) || !Number.isFinite(qty) || qty < 1 || qty > 1000) {
       return bad("One of the items in your cart is invalid.");
     }
-    wanted.set(i.slug, (wanted.get(i.slug) || 0) + qty);
+    const stage = i.stage ? String(i.stage) : null;
+    const sex = i.sex ? String(i.sex) : null;
+    const key = stage ? variantKey(slug, stage, sex) : slug;
+    const prev = wanted.get(key);
+    wanted.set(key, { slug, stage, sex, quantity: (prev?.quantity || 0) + qty });
   }
 
-  const products = await getProductsForCheckout([...wanted.keys()]);
+  const slugs = [...new Set([...wanted.values()].map((w) => w.slug))];
+  const [products, stages, rabbitStock] = await Promise.all([
+    getProductsForCheckout(slugs),
+    getRabbitStages({ fresh: true }),
+    getRabbitStockForCheckout(slugs),
+  ]);
+
   const lineItems = [];
-  for (const [slug, quantity] of wanted) {
-    const p = products.find((x) => x.slug === slug);
+  for (const [key, w] of wanted) {
+    const p = products.find((x) => x.slug === w.slug);
     if (!p) return bad("An item in your cart is no longer available. Please refresh your cart.");
-    if (p.stock !== null && p.stock !== undefined && quantity > p.stock) {
+
+    if (p.category === "rabbits") {
+      const stage = stages.find((s) => s.id === w.stage);
+      if (!stage || !["buck", "doe"].includes(w.sex)) {
+        return bad(`Please choose an age group and buck or doe for ${p.name} — remove it from your cart and add it again.`);
+      }
+      const name = variantName(p.name, stage, w.sex);
+      const stock = rabbitStock[key]; // undefined/null = not counted
+      if (stock !== undefined && stock !== null && w.quantity > stock) {
+        return bad(stock === 0 ? `${name} has just sold out.` : `Only ${stock} of ${name} left — please reduce the quantity.`);
+      }
+      lineItems.push({
+        key, slug: w.slug, name, price: stage.price, unit: "per rabbit",
+        quantity: w.quantity, stage: stage.id, sex: w.sex,
+      });
+      continue;
+    }
+
+    if (p.stock !== null && p.stock !== undefined && w.quantity > p.stock) {
       return bad(
         p.stock === 0
           ? `${p.name} has just sold out.`
           : `Only ${p.stock} of ${p.name} left — please reduce the quantity.`
       );
     }
-    lineItems.push({ slug, name: p.name, price: p.price, unit: p.unit, quantity });
+    lineItems.push({ key, slug: w.slug, name: p.name, price: p.price, unit: p.unit, quantity: w.quantity });
   }
 
   const subtotal = lineItems.reduce((s, i) => s + i.price * i.quantity, 0);

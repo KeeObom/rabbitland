@@ -61,7 +61,19 @@ export default function ProductForm({ product, imageUrl }) {
         </div>
       </section>
 
+      {category === "rabbits" && (
+        <section className="border border-gold/40 bg-gold/5 rounded-xl p-5 text-sm text-charcoal/80">
+          <h2 className="font-display text-lg text-forest-dark mb-1">Price & stock for rabbits</h2>
+          Prices come from the age groups in{" "}
+          <a href="/admin/rabbit-prices" className="underline">Rabbit prices</a> and are the same for every breed.
+          {isNew
+            ? " After adding this breed, you can set how many bucks and does you have at each age."
+            : " Set how many bucks and does you have at each age in the Stock section below."}
+        </section>
+      )}
+
       {/* PRICE & STOCK */}
+      {category !== "rabbits" && (
       <section className="grid sm:grid-cols-3 gap-4">
         <div>
           <label className={label} htmlFor="price">Price (₦)</label>
@@ -81,42 +93,6 @@ export default function ProductForm({ product, imageUrl }) {
         </div>
       </section>
 
-      {/* RABBIT DETAILS */}
-      {category === "rabbits" && (
-        <section className="border border-gold/40 bg-gold/5 rounded-xl p-5">
-          <h2 className="font-display text-lg text-forest-dark mb-4">Rabbit details</h2>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className={label} htmlFor="breed">Breed</label>
-              <input id="breed" name="breed" className={input} defaultValue={p.breed || ""} placeholder="New Zealand White" list="breeds" />
-              <datalist id="breeds">
-                <option value="New Zealand White" /><option value="Californian" /><option value="Chinchilla" /><option value="Dutch" />
-              </datalist>
-            </div>
-            <div>
-              <label className={label} htmlFor="sex">Sex</label>
-              <input id="sex" name="sex" className={input} defaultValue={p.sex || ""} placeholder="Doe (female) / Buck (male) / Mixed" list="sexes" />
-              <datalist id="sexes">
-                <option value="Doe (female)" /><option value="Buck (male)" /><option value="Mixed" />
-              </datalist>
-            </div>
-            <div>
-              <label className={label} htmlFor="age_label">Age</label>
-              <input id="age_label" name="age_label" className={input} defaultValue={p.age_label || ""} placeholder="8 weeks" />
-            </div>
-            <div>
-              <label className={label} htmlFor="weight_label">Weight</label>
-              <input id="weight_label" name="weight_label" className={input} defaultValue={p.weight_label || ""} placeholder="1.2–1.5kg" />
-            </div>
-            <div className="sm:col-span-2">
-              <label className={label} htmlFor="purpose">Best for</label>
-              <input id="purpose" name="purpose" className={input} defaultValue={p.purpose || ""} placeholder="Breeding / Meat / grow-out / Pet" list="purposes" />
-              <datalist id="purposes">
-                <option value="Breeding" /><option value="Meat / grow-out" /><option value="Pet" />
-              </datalist>
-            </div>
-          </div>
-        </section>
       )}
 
       {/* DESCRIPTION */}

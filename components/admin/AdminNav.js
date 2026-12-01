@@ -7,6 +7,7 @@ const links = [
   { href: "/admin", label: "Dashboard", exact: true },
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/products", label: "Products" },
+  { href: "/admin/rabbit-prices", label: "Rabbit prices" },
   { href: "/admin/training", label: "Training" },
   { href: "/admin/messages", label: "Messages" },
 ];

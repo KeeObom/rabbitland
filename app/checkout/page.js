@@ -40,7 +40,7 @@ export default function CheckoutPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: items.map((i) => ({ slug: i.slug, quantity: i.quantity })),
+          items: items.map((i) => ({ slug: i.slug, stage: i.stage || undefined, sex: i.sex || undefined, quantity: i.quantity })),
           customer: form,
           delivery: { method, state, address },
         }),
@@ -165,7 +165,7 @@ export default function CheckoutPage() {
           <h2 className="font-display text-xl text-forest-dark mb-4">Order summary</h2>
           <ul className="space-y-2 mb-4">
             {items.map((i) => (
-              <li key={i.slug} className="flex justify-between gap-3 text-sm">
+              <li key={i.key || i.slug} className="flex justify-between gap-3 text-sm">
                 <span className="text-charcoal/80">{i.quantity} × {i.name}</span>
                 <span className="font-mono shrink-0">{formatNaira(i.price * i.quantity)}</span>
               </li>

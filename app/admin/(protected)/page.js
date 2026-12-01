@@ -25,7 +25,7 @@ export default async function AdminDashboard() {
         <Stat label="Orders to handle" value={s.todo.length} href="/admin/orders" note="Paid, not yet dispatched" />
         <Stat label={`Sales in ${monthName}`} value={formatNaira(s.monthRevenue)} note={`${s.monthOrderCount} paid order${s.monthOrderCount === 1 ? "" : "s"}`} />
         <Stat label="Unread messages" value={s.unreadMessages} href="/admin/messages" />
-        <Stat label="Low stock" value={s.lowStock.length} href="/admin/products" note="5 or fewer left" />
+        <Stat label="Low stock" value={s.lowStock.length} href="/admin/products" note="Rabbits ≤2, other items ≤5" />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-8">
@@ -54,11 +54,11 @@ export default async function AdminDashboard() {
           <div>
             <h2 className="font-display text-xl text-forest-dark mb-3">Low stock</h2>
             {s.lowStock.length === 0 ? (
-              <p className="text-sm text-charcoal/60">All tracked products have more than 5 in stock.</p>
+              <p className="text-sm text-charcoal/60">Nothing running low.</p>
             ) : (
               <ul className="divide-y divide-forest/10 border border-forest/15 rounded-xl bg-white/70">
                 {s.lowStock.map((p) => (
-                  <li key={p.slug}>
+                  <li key={p.name}>
                     <Link href={`/admin/products/${p.slug}`} className="flex justify-between px-4 py-3 hover:bg-cream text-sm">
                       <span>{p.name}</span>
                       <span className={`font-mono ${p.stock === 0 ? "text-red-700" : "text-gold-dark"}`}>

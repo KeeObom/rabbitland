@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
-import { categories, getProductsByCategory } from "@/lib/catalog";
+import { categories, getProductsByCategory, getRabbitStages } from "@/lib/catalog";
+import { formatNaira } from "@/lib/format";
 import { whatsappLink } from "@/lib/config";
 
 export const revalidate = 60;
@@ -21,6 +22,7 @@ export default async function CategoryPage({ params }) {
 
   const items = await getProductsByCategory(cat.slug);
   const isRabbits = cat.slug === "rabbits";
+  const stages = isRabbits ? await getRabbitStages() : [];
 
   return (
     <div className="container-page py-14">
@@ -29,6 +31,21 @@ export default async function CategoryPage({ params }) {
       </Link>
       <h1 className="font-display text-4xl text-forest-dark mt-3 mb-2">{cat.name}</h1>
       <p className="text-charcoal/75 mb-6">{cat.tagline}</p>
+
+      {isRabbits && stages.length > 0 && (
+        <div className="mb-6">
+          <h2 className="font-display text-xl text-forest-dark mb-3">Prices by age · same price for bucks and does</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {stages.map((s) => (
+              <div key={s.id} className="border border-forest/15 rounded-xl px-4 py-3 bg-white/70">
+                <div className="font-display text-lg text-forest-dark">{s.label}</div>
+                <div className="text-xs text-charcoal/60">{s.ageLabel}</div>
+                <div className="font-mono text-forest-dark mt-1">{formatNaira(s.price)}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {isRabbits && (
         <div className="border border-gold/40 bg-gold/10 rounded-xl p-5 mb-10 grid sm:grid-cols-3 gap-4 text-sm">
