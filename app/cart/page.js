@@ -1,5 +1,6 @@
 "use client";
 
+import QuantityInput from "@/components/QuantityInput";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import ProductImage from "@/components/ProductImage";
@@ -51,16 +52,14 @@ export default function CartPage() {
                 </div>
 
                 <div className="flex items-center gap-3 mt-3">
-                  <label className="text-xs font-mono text-charcoal/60">Qty</label>
-                  <input
-                    type="number"
-                    max={item.stock ?? undefined}
-                    min={1}
+                  <span className="text-xs font-mono text-charcoal/60">Qty</span>
+                  <QuantityInput
+                    size="sm"
                     value={item.quantity}
-                    onChange={(e) =>
-                      updateQuantity(item.key || item.slug, Math.max(1, Number(e.target.value) || 1))
-                    }
-                    className="w-16 border border-forest/20 rounded px-2 py-1 text-sm font-mono"
+                    max={item.stock ?? 999}
+                    maxNote={item.stock == null ? "For more than 999, order on WhatsApp" : undefined}
+                    label={`Quantity for ${item.name}`}
+                    onChange={(n) => updateQuantity(item.key || item.slug, n)}
                   />
                   <button
                     onClick={() => removeItem(item.key || item.slug)}
