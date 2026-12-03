@@ -20,8 +20,8 @@ export default function Footer() {
           <ul className="space-y-2 text-sm">
             <li><Link href="/shop/rabbits" className="hover:text-gold">Live Rabbits</Link></li>
             <li><Link href="/shop/feed" className="hover:text-gold">Rabbit Feed</Link></li>
-            <li><Link href="/shop/cages" className="hover:text-gold">Cages & Hutches</Link></li>
-            <li><Link href="/shop/manure" className="hover:text-gold">Rabbit Manure</Link></li>
+            <li><Link href="/shop/cages" className="hover:text-gold">Cages</Link></li>
+            <li><Link href="/shop/manure" className="hover:text-gold">Manure &amp; Urine</Link></li>
             <li><Link href="/shop/accessories" className="hover:text-gold">Accessories</Link></li>
           </ul>
         </div>
