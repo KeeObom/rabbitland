@@ -1,5 +1,6 @@
 "use client";
 
+import QuantityInput from "@/components/QuantityInput";
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "./CartProvider";
@@ -127,15 +128,12 @@ export default function RabbitPurchasePanel({ product, stages, stock }) {
         </div>
         {!soldOut && (
           <div className="flex items-center gap-2">
-            <label htmlFor="qty" className="text-xs font-mono text-charcoal/60">Qty</label>
-            <input
-              id="qty"
-              type="number"
-              min={1}
-              max={max}
+            <span className="text-xs font-mono text-charcoal/60">Qty</span>
+            <QuantityInput
               value={qty}
-              onChange={(e) => setQty(Math.min(max, Math.max(1, Number(e.target.value) || 1)))}
-              className="w-16 border border-forest/20 rounded px-2 py-1.5 text-sm font-mono"
+              onChange={setQty}
+              max={max}
+              maxNote={left === null ? `For more than ${max}, order on WhatsApp` : undefined}
             />
           </div>
         )}

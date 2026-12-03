@@ -1,5 +1,6 @@
 "use client";
 
+import QuantityInput from "@/components/QuantityInput";
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "./CartProvider";
@@ -12,7 +13,7 @@ export default function ProductPurchasePanel({ product }) {
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const soldOut = isSoldOut(product);
-  const max = product.stock ?? 1000;
+  const max = product.stock ?? 999;
 
   function handleAdd() {
     addItem(product, qty);
@@ -39,17 +40,14 @@ export default function ProductPurchasePanel({ product }) {
       {!soldOut && (
         <>
           <div className="flex items-center gap-3 mb-4">
-            <label htmlFor="qty" className="text-sm font-mono text-charcoal/70">
+            <span className="text-sm font-mono text-charcoal/70">
               Quantity
-            </label>
-            <input
-              id="qty"
-              type="number"
-              min={1}
-              max={max}
+            </span>
+            <QuantityInput
               value={qty}
-              onChange={(e) => setQty(Math.min(max, Math.max(1, Number(e.target.value) || 1)))}
-              className="w-20 border border-forest/20 rounded px-2 py-1.5 text-sm font-mono"
+              onChange={setQty}
+              max={max}
+              maxNote={product.stock == null ? `For more than ${max}, order on WhatsApp` : undefined}
             />
           </div>
 

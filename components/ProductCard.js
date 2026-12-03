@@ -1,5 +1,6 @@
 "use client";
 
+import QuantityInput from "@/components/QuantityInput";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "./CartProvider";
@@ -12,7 +13,7 @@ export default function ProductCard({ product }) {
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const soldOut = isSoldOut(product);
-  const max = product.stock ?? 1000;
+  const max = product.stock ?? 999;
 
   const isRabbit = product.category === "rabbits";
 
@@ -65,14 +66,13 @@ export default function ProductCard({ product }) {
           </div>
           {!soldOut && (
             <div className="flex items-center gap-2">
-              <input
-                type="number"
-                min={1}
-                max={max}
+              <QuantityInput
                 value={qty}
-                onChange={(e) => setQty(Math.min(max, Math.max(1, Number(e.target.value) || 1)))}
-                className="w-14 border border-forest/20 rounded px-2 py-1 text-sm font-mono"
-                aria-label={`Quantity for ${product.name}`}
+                onChange={setQty}
+                max={max}
+                size="sm"
+                label={`Quantity for ${product.name}`}
+                maxNote={product.stock == null ? `For more than ${max}, order on WhatsApp` : undefined}
               />
               <button
                 onClick={handleAdd}
