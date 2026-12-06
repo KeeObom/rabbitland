@@ -40,7 +40,13 @@ export default async function ProductPage({ params }) {
       </Link>
 
       <div className="grid md:grid-cols-2 gap-10 mt-6">
-        <ProductImage src={product.image} alt={product.name} className="h-80 md:h-full min-h-[20rem] w-full rounded-xl" />
+        {/* Fixed 4:3 frame showing the whole photo. On larger screens it stays in
+            view while the customer scrolls the options beside it. */}
+        <div className="md:sticky md:top-24 self-start">
+          <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-white/70 border border-forest/10">
+            <ProductImage src={product.image} alt={product.name} fit="contain" className="w-full h-full" />
+          </div>
+        </div>
 
         <div>
           <span className="font-mono text-xs uppercase tracking-widest text-gold-dark">{cat?.name}</span>

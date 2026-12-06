@@ -5,7 +5,10 @@ import ImageSwatch from "./ImageSwatch";
 
 // Shows the product photo if it loads, otherwise a labelled placeholder
 // swatch — so a product without a photo yet never shows a broken image.
-export default function ProductImage({ src, alt, className = "", tone = "sage" }) {
+//
+// fit="cover"   fills the box, trimming edges if the shapes differ (cards, grids)
+// fit="contain" always shows the whole photo (product page)
+export default function ProductImage({ src, alt, className = "", tone = "sage", fit = "cover" }) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed || !/^https?:\/\//.test(src)) {
@@ -17,7 +20,7 @@ export default function ProductImage({ src, alt, className = "", tone = "sage" }
     <img
       src={src}
       alt={alt}
-      className={`object-cover ${className}`}
+      className={`${fit === "contain" ? "object-contain" : "object-cover"} ${className}`}
       loading="lazy"
       onError={() => setFailed(true)}
     />
