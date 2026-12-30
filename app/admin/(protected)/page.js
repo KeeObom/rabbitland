@@ -21,11 +21,17 @@ export default async function AdminDashboard() {
     <div>
       <h1 className="font-display text-3xl text-forest-dark mb-8">Dashboard</h1>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-10">
         <Stat label="Orders to handle" value={s.todo.length} href="/admin/orders" note="Paid, not yet dispatched" />
         <Stat label={`Sales in ${monthName}`} value={formatNaira(s.monthRevenue)} note={`${s.monthOrderCount} paid order${s.monthOrderCount === 1 ? "" : "s"}`} />
         <Stat label="Unread messages" value={s.unreadMessages} href="/admin/messages" />
         <Stat label="Low stock" value={s.lowStock.length} href="/admin/products" note="Rabbits ≤2, other items ≤5" />
+        <Stat
+          label={`WhatsApp taps in ${monthName}`}
+          value={s.whatsappTaps ?? "—"}
+          href="/admin/whatsapp"
+          note={s.whatsappTaps === null ? "Run migration 004 to start counting" : "People who tapped to chat"}
+        />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-8">

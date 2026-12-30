@@ -10,6 +10,7 @@ const links = [
   { href: "/admin/rabbit-prices", label: "Rabbit prices" },
   { href: "/admin/training", label: "Training" },
   { href: "/admin/messages", label: "Messages" },
+  { href: "/admin/whatsapp", label: "WhatsApp taps" },
 ];
 
 export default function AdminNav({ unread = 0, todo = 0 }) {
