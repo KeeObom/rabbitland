@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppBubble from "@/components/WhatsAppBubble";
 import HideOnAdmin from "@/components/HideOnAdmin";
+import WhatsAppTracker from "@/components/WhatsAppTracker";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -46,6 +47,7 @@ export default function RootLayout({ children }) {
             <Footer />
             <WhatsAppBubble />
           </HideOnAdmin>
+          <WhatsAppTracker />
         </CartProvider>
       </body>
     </html>
