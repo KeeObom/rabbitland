@@ -53,7 +53,7 @@ Open http://localhost:3000
 ### 4. Your details
 
 Edit `lib/config.js`: phone, email, pickup location and **delivery fees**
-(currently placeholders). Set `NEXT_PUBLIC_WHATSAPP_NUMBER` in `.env.local`.
+(currently placeholders). The WhatsApp number is set in `lib/config.js` (`whatsappNumber`).
 
 ### Testing a payment
 
